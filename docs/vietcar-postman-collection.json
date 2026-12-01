@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "VietCar Rental - API Test Suite",
+    "description": "Bộ kiểm thử REST API công khai và kiểm tra bảo mật phân quyền cho hệ thống VietCar Rental.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get Public Cars (Paginated)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response contains car list and pagination metadata', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql(200);",
+              "    pm.expect(json.data).to.be.an('array');",
+              "    pm.expect(json).to.have.property('totalElements');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/cars?page=0&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "public", "cars"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Filter Available 5-Seat Cars",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('All returned cars are AVAILABLE and have 5 seats', function () {",
+              "    const cars = pm.response.json().data;",
+              "    cars.forEach(c => {",
+              "        pm.expect(c.status).to.eql('AVAILABLE');",
+              "        pm.expect(c.seats).to.eql(5);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/cars?onlyAvailable=true&seats=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "public", "cars"],
+          "query": [
+            { "key": "onlyAvailable", "value": "true" },
+            { "key": "seats", "value": "5" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Get Car Detail by ID (Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Car object has licensePlate and dailyRate', function () {",
+              "    const car = pm.response.json().data;",
+              "    pm.expect(car.id).to.eql(1);",
+              "    pm.expect(car).to.have.property('licensePlate');",
+              "    pm.expect(car).to.have.property('dailyRate');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/cars/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "public", "cars", "1"]
+        }
+      }
+    },
+    {
+      "name": "4. Get Car Detail by ID (Not Found -> 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Returns structured JSON error without stack trace', function () {",
+              "    const err = pm.response.json();",
+              "    pm.expect(err.error).to.eql('BAD_REQUEST');",
+              "    pm.expect(err).to.not.have.property('trace');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/cars/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "public", "cars", "99999"]
+        }
+      }
+    },
+    {
+      "name": "5. Security Check - Unauthenticated Admin CSV Export",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Blocks unauthenticated access (302 Login Redirect or 401/403)', function () {",
+              "    pm.expect([302, 401, 403]).to.include(pm.response.code);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/export/rentals",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "export", "rentals"]
+        }
+      }
+    }
+  ]
+}
