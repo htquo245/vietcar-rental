@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | VietCar Rental'">VietCar Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+
+<body>
+
+<div th:fragment="menuItems" class="d-flex flex-column h-100 p-3">
+    <a th:href="@{/}" class="d-flex align-items-center mb-4 text-decoration-none">
+        <i class="bi bi-car-front-fill fs-3 text-primary me-2"></i>
+        <span class="fs-5 fw-bold">VietCar <span class="text-primary">Rental</span></span>
+    </a>
+
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a th:href="@{/cars}" class="nav-link nav-link-custom">
+                <i class="bi bi-grid"></i> Danh sách xe
+            </a>
+        </li>
+
+        <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+            <a th:href="@{/my-rentals}" class="nav-link nav-link-custom">
+                <i class="bi bi-calendar-check"></i> Đơn thuê của tôi
+            </a>
+        </li>
+
+        <li class="nav-item" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">
+            <a th:href="@{/manage/rentals}" class="nav-link nav-link-custom">
+                <i class="bi bi-clipboard-check"></i> Duyệt đơn thuê xe
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">
+            <a th:href="@{/manage/cars}" class="nav-link nav-link-custom">
+                <i class="bi bi-car-front"></i> Quản lý đội xe
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">
+            <a th:href="@{/manage/insurances}" class="nav-link nav-link-custom">
+                <i class="bi bi-shield-check"></i> Bảo hiểm xe
+            </a>
+        </li>
+
+        <li class="nav-item" sec:authorize="hasAnyRole('TECHNICIAN', 'ADMIN')">
+            <a th:href="@{/tech/inspections}" class="nav-link nav-link-custom">
+                <i class="bi bi-tools"></i> Giao / Nhận xe
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasAnyRole('TECHNICIAN', 'ADMIN')">
+            <a th:href="@{/tech/maintenance}" class="nav-link nav-link-custom">
+                <i class="bi bi-wrench-adjustable"></i> Bảo trì & Sửa chữa
+            </a>
+        </li>
+
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/dashboard}" class="nav-link nav-link-custom">
+                <i class="bi bi-bar-chart-line"></i> Báo cáo & Thống kê
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/users}" class="nav-link nav-link-custom">
+                <i class="bi bi-people"></i> Quản lý người dùng
+            </a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/audit-logs}" class="nav-link nav-link-custom">
+                <i class="bi bi-journal-text"></i> Nhật ký hệ thống
+            </a>
+        </li>
+    </ul>
+
+    <hr>
+    <div class="small text-muted">&copy; 2026 VietCar System</div>
+</div>
+
+<div th:fragment="navigation">
+    <aside class="sidebar-desktop d-none d-lg-block">
+        <div th:replace="~{fragments/layout :: menuItems}"></div>
+    </aside>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-body p-0">
+            <div th:replace="~{fragments/layout :: menuItems}"></div>
+        </div>
+    </div>
+
+    <header class="navbar navbar-expand-lg border-bottom px-3 py-2 sticky-top"
+            style="background-color: var(--bg-surface);">
+        <div class="container-fluid">
+            <button class="btn btn-outline-secondary d-lg-none me-2" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <span class="navbar-brand mb-0 h6 d-none d-sm-inline text-muted">
+                Hệ thống Quản lý Thuê xe Tự lái
+            </span>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button id="themeToggle" class="btn btn-outline-secondary btn-sm" title="Đổi giao diện">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+
+                <div sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}" class="btn btn-outline-primary btn-sm">Đăng nhập</a>
+                    <a th:href="@{/register}" class="btn btn-primary btn-sm">Đăng ký</a>
+                </div>
+
+                <div class="dropdown" sec:authorize="isAuthenticated()">
+                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button"
+                            data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span sec:authentication="name">User</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" th:href="@{/profile}">Hồ sơ cá nhân</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button type="submit" class="dropdown-item text-danger">Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+</div>
+
+<div th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 1. Dark / Light Mode persistence
+        const htmlEl = document.documentElement;
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlEl.setAttribute('data-bs-theme', savedTheme);
+
+        document.getElementById('themeToggle')?.addEventListener('click', () => {
+            const nextTheme = htmlEl.getAttribute('data-bs-theme') === 'light' ? 'dark' : 'light';
+            htmlEl.setAttribute('data-bs-theme', nextTheme);
+            localStorage.setItem('theme', nextTheme);
+        });
+
+        // 2. Highlight active menu item
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.nav-link-custom').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && (currentPath === href || (href !== '/' && currentPath.startsWith(href + '/')))) {
+                link.classList.add('active');
+            }
+        });
+
+        // 3. Prevent double form submission on POST forms
+        document.querySelectorAll('form[method="post"]').forEach(form => {
+            form.addEventListener('submit', function () {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn && !submitBtn.disabled) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang xử lý...';
+                }
+            });
+        });
+    </script>
+</div>
+
+</body>
+</html>

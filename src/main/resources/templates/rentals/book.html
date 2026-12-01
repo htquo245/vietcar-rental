@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đặt thuê xe')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 960px;">
+        <a th:href="@{/cars/{id}(id=${car.id})}" class="btn btn-outline-secondary btn-sm mb-3">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại chi tiết xe
+        </a>
+
+        <div class="row g-4">
+            <!-- Cột trái: Thông tin xe -->
+            <div class="col-lg-5">
+                <div class="card card-stat overflow-hidden">
+                    <img th:src="${car.imageUrl != null ? car.imageUrl : ''}"
+                         onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22340%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23e9ecef%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236c757d%22 font-family=%22sans-serif%22 font-size=%2222%22>VietCar Fleet</text></svg>';"
+                         class="w-100" alt="Car" style="height: 210px; object-fit: cover;">
+                    <div class="p-3">
+                        <span class="badge bg-primary-subtle text-primary border mb-2" th:text="${car.licensePlate}"></span>
+                        <h5 class="fw-bold mb-1" th:text="${car.brand + ' ' + car.model}"></h5>
+                        <p class="text-muted small mb-2"
+                           th:text="${car.seats + ' chỗ • ' + car.transmission + ' • ' + car.fuelType}"></p>
+                        <div class="border-top pt-2 d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">Đơn giá thuê:</span>
+                            <strong class="text-primary fs-5"
+                                    th:text="${#numbers.formatDecimal(car.dailyRate, 0, 'COMMA', 0, 'POINT')} + ' đ/ngày'"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Form đặt lịch -->
+            <div class="col-lg-7">
+                <div class="card card-stat p-4">
+                    <h4 class="fw-bold mb-1">Thông tin đặt thuê xe</h4>
+                    <p class="text-muted small mb-3">Hệ thống tự động kiểm tra lịch trống và tính chi phí theo block 24 giờ.</p>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/rentals/book}" th:object="${bookingRequest}" method="post" novalidate>
+                        <input type="hidden" th:field="*{carId}">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Thời gian nhận xe *</label>
+                                <input type="datetime-local" id="pickupInput" th:field="*{pickupDatetime}"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('pickupDatetime')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{pickupDatetime}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Thời gian trả xe *</label>
+                                <input type="datetime-local" id="returnInput" th:field="*{returnDatetime}"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('returnDatetime')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{returnDatetime}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Phương thức thanh toán tiền cọc (30%) *</label>
+                                <select th:field="*{paymentMethod}" class="form-select">
+                                    <option value="VNPAY">Ví điện tử / Cổng thanh toán VNPAY</option>
+                                    <option value="BANK_TRANSFER">Chuyển khoản ngân hàng</option>
+                                    <option value="CASH">Thanh toán tiền mặt tại quầy</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Ghi chú cho nhân viên</label>
+                                <textarea th:field="*{notes}" rows="2" class="form-control"
+                                          placeholder="VD: Nhận xe tại chi nhánh Quận 1, cần ghế trẻ em..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Bảng tạm tính chi phí -->
+                        <div class="mt-4 p-3 rounded border bg-body-tertiary">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Thời gian thuê dự kiến:</span>
+                                <strong id="calcDays">0 ngày</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>Tổng tiền thuê xe:</span>
+                                <strong id="calcTotal">0 đ</strong>
+                            </div>
+                            <div class="d-flex justify-content-between text-primary border-top pt-2 mt-2">
+                                <span class="fw-semibold">Tiền đặt cọc (30%):</span>
+                                <strong id="calcDeposit">0 đ</strong>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4">
+                            <i class="bi bi-check2-circle me-1"></i> Xác nhận đặt thuê xe
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const dailyRate = /*[[${car.dailyRate}]]*/ 0;
+    const pickupEl = document.getElementById('pickupInput');
+    const returnEl = document.getElementById('returnInput');
+
+    function updateEstimate() {
+        if (!pickupEl.value || !returnEl.value) return;
+        const start = new Date(pickupEl.value);
+        const end = new Date(returnEl.value);
+        const diffMs = end - start;
+
+        if (diffMs <= 0) {
+            document.getElementById('calcDays').textContent = 'Thời gian không hợp lệ';
+            document.getElementById('calcTotal').textContent = '0 đ';
+            document.getElementById('calcDeposit').textContent = '0 đ';
+            return;
+        }
+
+        const days = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+        const total = days * dailyRate;
+        const deposit = Math.round(total * 0.3);
+
+        document.getElementById('calcDays').textContent = days + ' ngày';
+        document.getElementById('calcTotal').textContent = total.toLocaleString('vi-VN') + ' đ';
+        document.getElementById('calcDeposit').textContent = deposit.toLocaleString('vi-VN') + ' đ';
+    }
+
+    pickupEl.addEventListener('change', updateEstimate);
+    returnEl.addEventListener('change', updateEstimate);
+    updateEstimate();
+</script>
+</body>
+</html>

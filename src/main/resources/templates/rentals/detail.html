@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chi tiết đơn thuê ' + ${rental.rentalCode})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 960px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a th:href="@{/my-rentals}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Danh sách đơn thuê
+            </a>
+            <form th:if="${rental.status.name() == 'PENDING' || rental.status.name() == 'APPROVED'}"
+                  th:action="@{/my-rentals/{id}/cancel(id=${rental.id})}" method="post"
+                  onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn thuê xe này?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-x-circle me-1"></i> Hủy đơn thuê
+                </button>
+            </form>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <!-- Thông tin tổng quan đơn thuê -->
+        <div class="card card-stat p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-3 gap-2">
+                <div>
+                    <span class="text-muted small d-block">Mã hợp đồng thuê xe</span>
+                    <h4 class="fw-bold text-primary mb-0" th:text="${rental.rentalCode}"></h4>
+                </div>
+                <span class="badge fs-6"
+                      th:classappend="${rental.status.name() == 'PENDING' ? 'bg-warning text-dark' :
+                                       (rental.status.name() == 'APPROVED' ? 'bg-info text-dark' :
+                                       (rental.status.name() == 'IN_PROGRESS' ? 'bg-primary' :
+                                       (rental.status.name() == 'COMPLETED' ? 'bg-success' : 'bg-secondary')))}"
+                      th:text="${rental.status}"></span>
+            </div>
+
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <div class="text-muted">Phương tiện thuê</div>
+                    <strong class="fs-6" th:text="${rental.car.brand + ' ' + rental.car.model + ' (' + rental.car.licensePlate + ')'}"></strong>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted">Nhân viên phụ trách</div>
+                    <strong th:text="${rental.staff != null ? rental.staff.fullName : 'Đang chờ phân công'}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Nhận xe dự kiến</div>
+                    <strong th:text="${#temporals.format(rental.pickupDatetime, 'dd/MM/yyyy HH:mm')}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Trả xe dự kiến</div>
+                    <strong th:text="${#temporals.format(rental.returnDatetime, 'dd/MM/yyyy HH:mm')}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Trả xe thực tế</div>
+                    <strong th:text="${rental.actualReturnDatetime != null ? #temporals.format(rental.actualReturnDatetime, 'dd/MM/yyyy HH:mm') : 'Chưa trả xe'}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Tiền thuê gốc (<span th:text="${rental.totalDays}"></span> ngày)</div>
+                    <strong th:text="${#numbers.formatDecimal(rental.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Phí phát sinh / Trễ hạn</div>
+                    <strong class="text-danger" th:text="${#numbers.formatDecimal(rental.penaltyAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Tổng thanh toán</div>
+                    <strong class="fs-6 text-primary"
+                            th:text="${#numbers.formatDecimal(rental.totalAmount + rental.penaltyAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lịch sử thanh toán -->
+        <div class="card card-stat p-4 mb-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card me-2"></i>Lịch sử thanh toán</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã giao dịch</th>
+                            <th>Loại</th>
+                            <th>Phương thức</th>
+                            <th>Số tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${payments.isEmpty()}">
+                            <td colspan="5" class="text-muted small">Chưa có giao dịch thanh toán.</td>
+                        </tr>
+                        <tr th:each="p : ${payments}">
+                            <td class="fw-semibold" th:text="${p.paymentCode}"></td>
+                            <td th:text="${p.paymentType}"></td>
+                            <td th:text="${p.paymentMethod}"></td>
+                            <td class="fw-semibold" th:text="${#numbers.formatDecimal(p.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${p.status.name() == 'PAID' ? 'bg-success' : 'bg-warning text-dark'}"
+                                      th:text="${p.status}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Biên bản kiểm tra xe của Technician -->
+        <div class="card card-stat p-4" th:unless="${inspections.isEmpty()}">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clipboard2-check me-2"></i>Biên bản kiểm tra xe (Giao / Nhận)</h6>
+            <div class="row g-3">
+                <div class="col-md-6" th:each="ins : ${inspections}">
+                    <div class="border rounded p-3 small">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-primary" th:text="${ins.inspectionType.name() == 'HANDOVER' ? 'LÚC GIAO XE' : 'LÚC NHẬN TRẢ XE'}"></span>
+                            <span class="text-muted" th:text="${#temporals.format(ins.inspectedAt, 'dd/MM/yyyy HH:mm')}"></span>
+                        </div>
+                        <div>Kỹ thuật viên: <strong th:text="${ins.technician.fullName}"></strong></div>
+                        <div>Odometer: <strong th:text="${ins.odometerKm + ' km'}"></strong> • Nhiên liệu: <strong th:text="${ins.fuelLevelPercent + '%'}"></strong></div>
+                        <div>Ngoại thất: <span th:text="${ins.exteriorStatus}"></span></div>
+                        <div>Nội thất: <span th:text="${ins.interiorStatus}"></span></div>
+                        <div th:if="${ins.damageNotes != null}" class="text-danger mt-1">Ghi chú hư hỏng: <span th:text="${ins.damageNotes}"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
