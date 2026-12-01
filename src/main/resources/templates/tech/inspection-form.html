@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Biên bản kiểm tra xe')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 900px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"
+                th:text="${inspectionRequest.inspectionType.name() == 'HANDOVER' ? 'Biên bản Bàn giao xe (HANDOVER)' : 'Biên bản Nghiệm thu nhận trả xe (RETURN)'}"></h4>
+            <a th:href="@{/tech/inspections}" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <!-- Thông tin tóm tắt hợp đồng -->
+        <div class="card card-stat p-3 mb-4 bg-body-tertiary">
+            <div class="row g-2 small">
+                <div class="col-md-4">
+                    <span class="text-muted d-block">Mã đơn / Khách hàng</span>
+                    <strong th:text="${rental.rentalCode + ' - ' + rental.customer.fullName}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted d-block">Xe bàn giao</span>
+                    <strong th:text="${rental.car.brand + ' ' + rental.car.model + ' (' + rental.car.licensePlate + ')'}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <span class="text-muted d-block">Hạn trả xe hợp đồng</span>
+                    <strong th:text="${#temporals.format(rental.returnDatetime, 'dd/MM/yyyy HH:mm')}"></strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hiển thị biên bản lúc giao xe (nếu đang làm thủ tục nhận trả) -->
+        <div class="card card-stat p-3 mb-4 border-info" th:unless="${previousInspections.isEmpty()}">
+            <h6 class="fw-bold text-info mb-2"><i class="bi bi-info-circle me-1"></i>Thông số ghi nhận lúc giao xe ban đầu</h6>
+            <div class="small" th:each="prev : ${previousInspections}">
+                <span>Odometer giao: <strong th:text="${prev.odometerKm + ' km'}"></strong></span> •
+                <span>Nhiên liệu giao: <strong th:text="${prev.fuelLevelPercent + '%'}"></strong></span> •
+                <span>Ngoại thất: <span th:text="${prev.exteriorStatus}"></span></span>
+            </div>
+        </div>
+
+        <form th:action="@{/tech/inspections/save}" th:object="${inspectionRequest}"
+              method="post" class="card card-stat p-4" novalidate>
+
+            <input type="hidden" th:field="*{rentalId}">
+            <input type="hidden" th:field="*{inspectionType}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Số Công-tơ-mét (Odometer - km) *</label>
+                    <input type="number" th:field="*{odometerKm}" class="form-control"
+                           th:classappend="${#fields.hasErrors('odometerKm')} ? 'is-invalid'"
+                           placeholder="VD: 15200">
+                    <div class="invalid-feedback" th:errors="*{odometerKm}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Mức nhiên liệu / Pin (%) *</label>
+                    <input type="number" th:field="*{fuelLevelPercent}" class="form-control"
+                           th:classappend="${#fields.hasErrors('fuelLevelPercent')} ? 'is-invalid'"
+                           min="0" max="100">
+                    <div class="invalid-feedback" th:errors="*{fuelLevelPercent}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Tình trạng ngoại thất *</label>
+                    <input type="text" th:field="*{exteriorStatus}" class="form-control"
+                           th:classappend="${#fields.hasErrors('exteriorStatus')} ? 'is-invalid'"
+                           placeholder="VD: Sơn nguyên vẹn, không trầy xước">
+                    <div class="invalid-feedback" th:errors="*{exteriorStatus}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Tình trạng nội thất & phụ kiện *</label>
+                    <input type="text" th:field="*{interiorStatus}" class="form-control"
+                           th:classappend="${#fields.hasErrors('interiorStatus')} ? 'is-invalid'"
+                           placeholder="VD: Sạch sẽ, đủ giấy tờ & lốp dự phòng">
+                    <div class="invalid-feedback" th:errors="*{interiorStatus}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Ghi chú hư hỏng / Vết trầy (nếu có)</label>
+                    <textarea th:field="*{damageNotes}" rows="2" class="form-control"
+                              placeholder="Mô tả chi tiết vị trí trầy xước, móp méo hoặc thiếu phụ kiện..."></textarea>
+                </div>
+
+                <!-- Khu vực tính phí & tất toán dành riêng cho lúc NHẬN TRẢ XE (RETURN) -->
+                <th:block th:if="${inspectionRequest.inspectionType.name() == 'RETURN'}">
+                    <hr class="my-2">
+                    <div class="col-12">
+                        <div class="alert alert-warning py-2 small mb-2">
+                            Phí trễ hạn tự động tính đến thời điểm hiện tại:
+                            <strong th:text="${#numbers.formatDecimal(estimatedLateFee, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            (Ân hạn 30 phút đầu).
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Phí bồi thường hư hỏng / vệ sinh (VNĐ)</label>
+                        <input type="number" th:field="*{damageFee}" class="form-control"
+                               th:classappend="${#fields.hasErrors('damageFee')} ? 'is-invalid'"
+                               step="50000" min="0">
+                        <div class="invalid-feedback" th:errors="*{damageFee}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Phương thức thanh toán tất toán *</label>
+                        <select th:field="*{settlementMethod}" class="form-select">
+                            <option value="CASH">Tiền mặt tại quầy (CASH)</option>
+                            <option value="BANK_TRANSFER">Chuyển khoản ngân hàng</option>
+                            <option value="VNPAY">VNPAY</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" th:field="*{requireMaintenance}" id="maintCheck">
+                            <label class="form-check-label text-danger fw-semibold" for="maintCheck">
+                                Xe cần đưa vào xưởng bảo trì / sửa chữa ngay (Chuyển trạng thái xe sang MAINTENANCE)
+                            </label>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-circle me-1"></i>
+                    <span th:text="${inspectionRequest.inspectionType.name() == 'HANDOVER' ? 'Xác nhận Giao xe' : 'Hoàn tất Nhận xe & Tất toán'}"></span>
+                </button>
+                <a th:href="@{/tech/inspections}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

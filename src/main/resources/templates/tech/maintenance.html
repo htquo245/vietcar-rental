@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nhật ký bảo trì xe')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Nhật ký Bảo trì & Sửa chữa xe</h4>
+                <p class="text-muted small mb-0">Quản lý lịch bảo dưỡng định kỳ, sửa chữa kỹ thuật và đăng kiểm</p>
+            </div>
+            <a th:href="@{/tech/maintenance/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Tạo phiếu bảo trì
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${maintenanceAlerts != null && !maintenanceAlerts.isEmpty()}" class="alert alert-info mb-3">
+          <div class="fw-bold mb-1">
+              <i class="bi bi-bell-fill me-1"></i>
+              Nhắc lịch bảo dưỡng: Có <span th:text="${maintenanceAlerts.size()}"></span> xe sắp đến hạn bảo dưỡng trong 14 ngày tới!
+          </div>
+          <ul class="mb-0 small">
+              <li th:each="m : ${maintenanceAlerts}">
+                  Xe <strong th:text="${m.car.licensePlate + ' (' + m.car.brand + ' ' + m.car.model + ')'}"></strong>
+                  — Lịch hẹn kỳ tới: <strong th:text="${#temporals.format(m.nextServiceDate, 'dd/MM/yyyy')}"></strong>.
+              </li>
+          </ul>
+        </div>
+        <form th:action="@{/tech/maintenance}" method="get" class="card card-stat p-3 mb-3">
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                           placeholder="Tìm theo biển số xe hoặc hãng xe...">
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="SCHEDULED" th:selected="${status?.name() == 'SCHEDULED'}">SCHEDULED (Đã lên lịch)</option>
+                        <option value="IN_PROGRESS" th:selected="${status?.name() == 'IN_PROGRESS'}">IN_PROGRESS (Đang thực hiện)</option>
+                        <option value="COMPLETED" th:selected="${status?.name() == 'COMPLETED'}">COMPLETED (Đã hoàn tất)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Tìm kiếm</button>
+                    <a th:href="@{/tech/maintenance}" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="card card-stat overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Xe</th>
+                            <th>Hạng mục</th>
+                            <th>Nội dung công việc</th>
+                            <th>Ngày thực hiện</th>
+                            <th>Chi phí</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${logPage.isEmpty()}">
+                            <td colspan="7" class="text-center py-4 text-muted">Chưa có dữ liệu bảo trì.</td>
+                        </tr>
+                        <tr th:each="m : ${logPage.content}">
+                            <td>
+                                <div class="fw-bold" th:text="${m.car.licensePlate}"></div>
+                                <small class="text-muted" th:text="${m.car.brand + ' ' + m.car.model}"></small>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-body border" th:text="${m.maintenanceType}"></span></td>
+                            <td class="small" style="max-width: 280px;" th:text="${m.description}"></td>
+                            <td class="small">
+                                <div th:text="${#temporals.format(m.serviceDate, 'dd/MM/yyyy')}"></div>
+                                <small class="text-muted" th:if="${m.nextServiceDate != null}"
+                                       th:text="'Kỳ tới: ' + ${#temporals.format(m.nextServiceDate, 'dd/MM/yyyy')}"></small>
+                            </td>
+                            <td class="fw-semibold"
+                                th:text="${#numbers.formatDecimal(m.cost, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${m.status.name() == 'COMPLETED' ? 'bg-success' :
+                                                       (m.status.name() == 'IN_PROGRESS' ? 'bg-warning text-dark' : 'bg-info text-dark')}"
+                                      th:text="${m.status}"></span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/tech/maintenance/edit/{id}(id=${m.id})}"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil"></i> Cập nhật
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:if="${logPage.totalPages > 1}" class="mt-3 d-flex justify-content-center">
+            <ul class="pagination pagination-sm">
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, logPage.totalPages - 1)}"
+                    th:classappend="${i == logPage.number} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}"
+                       th:href="@{/tech/maintenance(page=${i}, status=${status}, keyword=${keyword})}"></a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

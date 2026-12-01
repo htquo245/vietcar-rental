@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nhật ký hệ thống (Audit Logs)')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid">
+        <div class="mb-4">
+            <h4 class="fw-bold mb-1">Nhật ký Hoạt động Hệ thống (Audit Trail)</h4>
+            <p class="text-muted small mb-0">Ghi vết toàn bộ thao tác tạo mới, chỉnh sửa, duyệt đơn và xóa dữ liệu</p>
+        </div>
+
+        <div class="card card-stat overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Người thực hiện</th>
+                            <th>Đối tượng</th>
+                            <th>Hành động</th>
+                            <th>Giá trị cũ</th>
+                            <th>Giá trị mới</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="log : ${logPage.content}">
+                            <td class="text-muted" th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                            <td class="fw-bold text-primary" th:text="${log.performedBy}"></td>
+                            <td>
+                                <span th:text="${log.entityName}"></span>
+                                <span class="text-muted">#<span th:text="${log.entityId}"></span></span>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-body border" th:text="${log.action}"></span></td>
+                            <td class="text-muted" style="max-width: 220px;" th:text="${log.oldValue != null ? log.oldValue : '-'}"></td>
+                            <td style="max-width: 260px;" th:text="${log.newValue != null ? log.newValue : '-'}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:if="${logPage.totalPages > 1}" class="mt-3 d-flex justify-content-center">
+            <ul class="pagination pagination-sm">
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, logPage.totalPages - 1)}"
+                    th:classappend="${i == logPage.number} ? 'active'">
+                    <a class="page-link" th:text="${i + 1}" th:href="@{/admin/audit-logs(page=${i})}"></a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

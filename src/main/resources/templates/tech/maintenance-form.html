@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 760px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0" th:text="${pageTitle}"></h4>
+            <a th:href="@{/tech/maintenance}" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/tech/maintenance/save}" th:object="${maintenanceRequest}"
+              method="post" class="card card-stat p-4" novalidate>
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Xe bảo trì *</label>
+                    <select th:field="*{carId}" class="form-select"
+                            th:classappend="${#fields.hasErrors('carId')} ? 'is-invalid'">
+                        <option value="">-- Chọn xe --</option>
+                        <option th:each="c : ${cars}" th:value="${c.id}"
+                                th:text="${c.licensePlate + ' - ' + c.brand + ' ' + c.model}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{carId}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Loại bảo trì *</label>
+                    <select th:field="*{maintenanceType}" class="form-select">
+                        <option value="ROUTINE">Bảo dưỡng định kỳ (ROUTINE)</option>
+                        <option value="REPAIR">Sửa chữa hư hỏng (REPAIR)</option>
+                        <option value="TIRE_CHANGE">Thay lốp / Cân bằng động (TIRE_CHANGE)</option>
+                        <option value="INSPECTION_CERT">Đăng kiểm định kỳ (INSPECTION_CERT)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Ngày thực hiện *</label>
+                    <input type="date" th:field="*{serviceDate}" class="form-control"
+                           th:classappend="${#fields.hasErrors('serviceDate')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{serviceDate}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Hẹn kỳ tiếp theo</label>
+                    <input type="date" th:field="*{nextServiceDate}" class="form-control">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Trạng thái *</label>
+                    <select th:field="*{status}" class="form-select">
+                        <option value="SCHEDULED">Đã lên lịch (SCHEDULED)</option>
+                        <option value="IN_PROGRESS">Đang bảo trì (IN_PROGRESS)</option>
+                        <option value="COMPLETED">Đã hoàn tất (COMPLETED)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Chi phí bảo trì (VNĐ) *</label>
+                    <input type="number" th:field="*{cost}" class="form-control"
+                           th:classappend="${#fields.hasErrors('cost')} ? 'is-invalid'"
+                           step="50000" min="0">
+                    <div class="invalid-feedback" th:errors="*{cost}"></div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Mô tả chi tiết hạng mục *</label>
+                    <textarea th:field="*{description}" rows="3" class="form-control"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                              placeholder="VD: Thay nhớt động cơ, lọc gió điều hòa và kiểm tra hệ thống phanh..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{description}"></div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Lưu phiếu bảo trì</button>
+                <a th:href="@{/tech/maintenance}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
