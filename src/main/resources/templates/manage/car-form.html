@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 820px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0" th:text="${pageTitle}"></h4>
+            <a th:href="@{/manage/cars}" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/manage/cars/save}" th:object="${carRequest}"
+              method="post" enctype="multipart/form-data" class="card card-stat p-4" novalidate>
+
+            <input type="hidden" th:field="*{id}">
+            <input type="hidden" th:field="*{existingImageUrl}">
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Biển số xe *</label>
+                    <input type="text" th:field="*{licensePlate}" class="form-control"
+                           th:classappend="${#fields.hasErrors('licensePlate')} ? 'is-invalid'"
+                           placeholder="51H-123.45">
+                    <div class="invalid-feedback" th:errors="*{licensePlate}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Hãng xe *</label>
+                    <input type="text" th:field="*{brand}" class="form-control"
+                           th:classappend="${#fields.hasErrors('brand')} ? 'is-invalid'"
+                           placeholder="Toyota, VinFast, Mazda...">
+                    <div class="invalid-feedback" th:errors="*{brand}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Dòng xe (Model) *</label>
+                    <input type="text" th:field="*{model}" class="form-control"
+                           th:classappend="${#fields.hasErrors('model')} ? 'is-invalid'"
+                           placeholder="Vios G, VF 8, CX-5...">
+                    <div class="invalid-feedback" th:errors="*{model}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Năm sản xuất *</label>
+                    <input type="number" th:field="*{manufactureYear}" class="form-control"
+                           th:classappend="${#fields.hasErrors('manufactureYear')} ? 'is-invalid'"
+                           placeholder="2024">
+                    <div class="invalid-feedback" th:errors="*{manufactureYear}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Màu sắc *</label>
+                    <input type="text" th:field="*{color}" class="form-control"
+                           th:classappend="${#fields.hasErrors('color')} ? 'is-invalid'"
+                           placeholder="Trắng, Đen, Đỏ...">
+                    <div class="invalid-feedback" th:errors="*{color}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Số chỗ ngồi *</label>
+                    <select th:field="*{seats}" class="form-select"
+                            th:classappend="${#fields.hasErrors('seats')} ? 'is-invalid'">
+                        <option value="4">4 chỗ</option>
+                        <option value="5" selected>5 chỗ</option>
+                        <option value="7">7 chỗ</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{seats}"></div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Hộp số *</label>
+                    <select th:field="*{transmission}" class="form-select">
+                        <option value="AUTOMATIC">Số tự động (AUTOMATIC)</option>
+                        <option value="MANUAL">Số sàn (MANUAL)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Nhiên liệu *</label>
+                    <select th:field="*{fuelType}" class="form-select">
+                        <option value="GASOLINE">Xăng (GASOLINE)</option>
+                        <option value="DIESEL">Dầu (DIESEL)</option>
+                        <option value="ELECTRIC">Điện (ELECTRIC)</option>
+                        <option value="HYBRID">Hybrid</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Trạng thái *</label>
+                    <select th:field="*{status}" class="form-select">
+                        <option value="AVAILABLE">AVAILABLE (Sẵn sàng)</option>
+                        <option value="RESERVED">RESERVED (Đã đặt trước)</option>
+                        <option value="RENTED">RENTED (Đang thuê)</option>
+                        <option value="MAINTENANCE">MAINTENANCE (Bảo trì)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Giá thuê / ngày (VNĐ) *</label>
+                    <input type="number" th:field="*{dailyRate}" class="form-control"
+                           th:classappend="${#fields.hasErrors('dailyRate')} ? 'is-invalid'"
+                           step="10000" placeholder="750000">
+                    <div class="invalid-feedback" th:errors="*{dailyRate}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Hình ảnh xe (JPG/PNG/WEBP)</label>
+                    <input type="file" name="imageFile" accept="image/jpeg,image/png,image/webp" class="form-control">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Tiện ích & Trang bị</label>
+                    <input type="text" th:field="*{features}" class="form-control"
+                           placeholder="Camera 360, Apple CarPlay, Cảm biến áp suất lốp...">
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Lưu thông tin xe</button>
+                <a th:href="@{/manage/cars}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
