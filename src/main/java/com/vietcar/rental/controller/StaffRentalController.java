@@ -32,6 +32,7 @@ public class StaffRentalController {
         model.addAttribute("rentalPage", rentalPage);
         model.addAttribute("status", status);
         model.addAttribute("keyword", keyword);
+        model.addAttribute("size", size);
         return "manage/rentals";
     }
 
