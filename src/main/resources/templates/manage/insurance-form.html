@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 760px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0" th:text="${pageTitle}"></h4>
+            <a th:href="@{/manage/insurances}" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/manage/insurances/save}" th:object="${insuranceRequest}"
+              method="post" class="card card-stat p-4" novalidate>
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Xe được bảo hiểm *</label>
+                    <select th:field="*{carId}" class="form-select"
+                            th:classappend="${#fields.hasErrors('carId')} ? 'is-invalid'">
+                        <option value="">-- Chọn xe --</option>
+                        <option th:each="c : ${cars}" th:value="${c.id}"
+                                th:text="${c.licensePlate + ' - ' + c.brand + ' ' + c.model}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{carId}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Số hợp đồng *</label>
+                    <input type="text" th:field="*{policyNumber}" class="form-control"
+                           th:classappend="${#fields.hasErrors('policyNumber')} ? 'is-invalid'"
+                           placeholder="VD: BV-2026-099">
+                    <div class="invalid-feedback" th:errors="*{policyNumber}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Đơn vị bảo hiểm *</label>
+                    <input type="text" th:field="*{provider}" class="form-control"
+                           th:classappend="${#fields.hasErrors('provider')} ? 'is-invalid'"
+                           placeholder="Bảo Việt, PVI, Liberty...">
+                    <div class="invalid-feedback" th:errors="*{provider}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Loại bảo hiểm *</label>
+                    <select th:field="*{coverageType}" class="form-select">
+                        <option value="VAT_CHAT_TOAN_DIEN">Bảo hiểm Vật chất toàn diện</option>
+                        <option value="TNDS_BAT_BUOC">Bảo hiểm TNDS bắt buộc</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Ngày hiệu lực *</label>
+                    <input type="date" th:field="*{startDate}" class="form-control"
+                           th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{startDate}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Ngày hết hạn *</label>
+                    <input type="date" th:field="*{endDate}" class="form-control"
+                           th:classappend="${#fields.hasErrors('endDate')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{endDate}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Phí bảo hiểm (VNĐ) *</label>
+                    <input type="number" th:field="*{premiumAmount}" class="form-control"
+                           th:classappend="${#fields.hasErrors('premiumAmount')} ? 'is-invalid'"
+                           step="100000" placeholder="12000000">
+                    <div class="invalid-feedback" th:errors="*{premiumAmount}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Trạng thái *</label>
+                    <select th:field="*{status}" class="form-select">
+                        <option value="ACTIVE">ACTIVE (Còn hiệu lực)</option>
+                        <option value="PENDING_RENEWAL">PENDING_RENEWAL (Sắp hết hạn)</option>
+                        <option value="EXPIRED">EXPIRED (Hết hạn)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4">Lưu hợp đồng</button>
+                <a th:href="@{/manage/insurances}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

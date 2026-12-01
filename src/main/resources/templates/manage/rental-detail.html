@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Xử lý đơn thuê ' + ${rental.rentalCode})}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: navigation}"></div>
+
+<main class="main-wrapper p-3 p-lg-4">
+    <div class="container-fluid" style="max-width: 960px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a th:href="@{/manage/rentals}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Danh sách đơn thuê
+            </a>
+
+            <!-- Nút Duyệt / Từ chối khi đơn đang PENDING -->
+            <div th:if="${rental.status.name() == 'PENDING'}" class="d-flex gap-2">
+                <form th:action="@{/manage/rentals/{id}/approve(id=${rental.id})}" method="post"
+                      onsubmit="return confirm('Xác nhận duyệt đơn này và xác nhận đã nhận tiền cọc?');">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-check-lg me-1"></i> Duyệt đơn thuê
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                    <i class="bi bi-x-lg me-1"></i> Từ chối
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="card card-stat p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <div>
+                    <span class="text-muted small d-block">Hợp đồng thuê xe</span>
+                    <h4 class="fw-bold text-primary mb-0" th:text="${rental.rentalCode}"></h4>
+                </div>
+                <span class="badge fs-6"
+                      th:classappend="${rental.status.name() == 'PENDING' ? 'bg-warning text-dark' :
+                                       (rental.status.name() == 'APPROVED' ? 'bg-info text-dark' :
+                                       (rental.status.name() == 'IN_PROGRESS' ? 'bg-primary' :
+                                       (rental.status.name() == 'COMPLETED' ? 'bg-success' : 'bg-secondary')))}"
+                      th:text="${rental.status}"></span>
+            </div>
+
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <div class="text-muted">Khách hàng</div>
+                    <strong th:text="${rental.customer.fullName + ' - ' + rental.customer.phone}"></strong>
+                    <div class="text-muted">GPLX: <span th:text="${rental.customer.driverLicense}"></span></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted">Xe đăng ký thuê</div>
+                    <strong th:text="${rental.car.brand + ' ' + rental.car.model + ' (' + rental.car.licensePlate + ')'}"></strong>
+                    <div class="text-muted">Trạng thái xe hiện tại: <strong th:text="${rental.car.status}"></strong></div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Thời gian nhận</div>
+                    <strong th:text="${#temporals.format(rental.pickupDatetime, 'dd/MM/yyyy HH:mm')}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Thời gian trả</div>
+                    <strong th:text="${#temporals.format(rental.returnDatetime, 'dd/MM/yyyy HH:mm')}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Nhân viên duyệt</div>
+                    <strong th:text="${rental.staff != null ? rental.staff.fullName : 'Chưa duyệt'}"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Tiền thuê (<span th:text="${rental.totalDays}"></span> ngày)</div>
+                    <strong th:text="${#numbers.formatDecimal(rental.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Phí phát sinh / Trễ hạn</div>
+                    <strong class="text-danger" th:text="${#numbers.formatDecimal(rental.penaltyAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-muted">Tổng cộng</div>
+                    <strong class="fs-6 text-primary"
+                            th:text="${#numbers.formatDecimal(rental.totalAmount + rental.penaltyAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                </div>
+                <div class="col-12" th:if="${rental.notes != null}">
+                    <div class="text-muted">Ghi chú</div>
+                    <div class="p-2 rounded bg-body-tertiary" th:text="${rental.notes}"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Giao dịch thanh toán -->
+        <div class="card card-stat p-4">
+            <h6 class="fw-bold mb-3">Giao dịch thanh toán liên quan</h6>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã thanh toán</th>
+                            <th>Loại</th>
+                            <th>Phương thức</th>
+                            <th>Số tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${payments}">
+                            <td class="fw-semibold" th:text="${p.paymentCode}"></td>
+                            <td th:text="${p.paymentType}"></td>
+                            <td th:text="${p.paymentMethod}"></td>
+                            <td th:text="${#numbers.formatDecimal(p.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${p.status.name() == 'PAID' ? 'bg-success' : 'bg-warning text-dark'}"
+                                      th:text="${p.status}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal nhập lý do từ chối -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/manage/rentals/{id}/reject(id=${rental.id})}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Từ chối đơn thuê xe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label small fw-semibold">Lý do từ chối</label>
+                <textarea name="reason" rows="3" class="form-control" required
+                          placeholder="VD: Không liên lạc được với khách hàng, GPLX chưa hợp lệ..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-danger btn-sm">Xác nhận từ chối</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
