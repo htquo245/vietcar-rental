@@ -265,7 +265,7 @@ INSERT INTO maintenance_logs (car_id, technician_id, maintenance_type, descripti
 (14, 4, 'INSPECTION_CERT', 'Đăng kiểm định kỳ và phí bảo trì đường bộ', 1850000, '2026-09-15', '2027-09-15', 'COMPLETED'),
 (19, 5, 'ROUTINE', 'Bảo dưỡng cấp B tại hãng Mercedes', 6500000, '2026-10-01', '2027-04-01', 'COMPLETED'),
 (3, 4, 'ROUTINE', 'Thay lọc gió điều hòa và vệ sinh kim phun', 1100000, '2026-11-10', '2027-03-10', 'COMPLETED'),
-(8, 5, 'SCHEDULED', 'Lịch kiểm tra hệ thống phanh định kỳ', 1500000, '2026-12-15', '2027-04-15', 'SCHEDULED');
+(8, 5, 'ROUTINE', 'Lịch kiểm tra hệ thống phanh định kỳ', 1500000, '2026-12-15', '2027-04-15', 'SCHEDULED');
 
 -- 8. Payments (12 dòng)
 INSERT INTO payments (rental_id, payment_code, amount, payment_method, payment_type, status, paid_at) VALUES
@@ -292,3 +292,75 @@ INSERT INTO audit_logs (entity_name, entity_id, action, old_value, new_value, pe
 ('Rental', 11, 'STATUS_CHANGE', 'APPROVED', 'IN_PROGRESS', 'tech_tuan'),
 ('Rental', 12, 'STATUS_CHANGE', 'PENDING', 'APPROVED', 'staff_minh'),
 ('Insurance', 11, 'STATUS_CHANGE', 'ACTIVE', 'EXPIRED', 'SYSTEM');
+-- sinh thêm 90 bản ghi lịch sử cho rentals, payments và audit_logs 
+DROP PROCEDURE IF EXISTS seed_bulk_records;
+DELIMITER $$
+CREATE PROCEDURE seed_bulk_records()
+BEGIN
+    DECLARE i INT DEFAULT 16;
+    DECLARE v_cust_id BIGINT;
+    DECLARE v_car_id BIGINT;
+    DECLARE v_staff_id BIGINT;
+    DECLARE v_days INT;
+    DECLARE v_rate DECIMAL(12,2);
+    DECLARE v_total DECIMAL(12,2);
+    DECLARE v_pickup DATETIME;
+    DECLARE v_return DATETIME;
+
+    WHILE i <= 105 DO
+        SET v_cust_id = 6 + (i % 7);
+        SET v_car_id = 1 + (i % 25);
+        SET v_staff_id = 2 + (i % 2);
+        SET v_days = 1 + (i % 5);
+        SELECT daily_rate INTO v_rate FROM cars WHERE id = v_car_id;
+        SET v_total = v_rate * v_days;
+        SET v_pickup = DATE_SUB('2026-11-25 08:00:00', INTERVAL (i * 2) DAY);
+        SET v_return = DATE_ADD(v_pickup, INTERVAL v_days DAY);
+
+        INSERT INTO rentals (id, rental_code, customer_id, car_id, staff_id, pickup_datetime, return_datetime, actual_return_datetime, total_days, daily_rate, total_amount, penalty_amount, status, notes)
+        VALUES (
+            i,
+            CONCAT('RNT-2026-', LPAD(i, 4, '0')),
+            v_cust_id,
+            v_car_id,
+            v_staff_id,
+            v_pickup,
+            v_return,
+            DATE_SUB(v_return, INTERVAL 15 MINUTE),
+            v_days,
+            v_rate,
+            v_total,
+            0.00,
+            'COMPLETED',
+            CONCAT('Đơn thuê lịch sử hoàn tất tự động #', i)
+        );
+
+        INSERT INTO payments (rental_id, payment_code, amount, payment_method, payment_type, status, paid_at)
+        VALUES (
+            i,
+            CONCAT('PAY-2026-', LPAD(i, 4, '0')),
+            v_total,
+            IF(i % 2 = 0, 'VNPAY', 'BANK_TRANSFER'),
+            'FINAL_SETTLEMENT',
+            'PAID',
+            DATE_ADD(v_return, INTERVAL 5 MINUTE)
+        );
+
+        INSERT INTO audit_logs (entity_name, entity_id, action, old_value, new_value, performed_by)
+        VALUES (
+            'Rental',
+            i,
+            'STATUS_CHANGE',
+            'IN_PROGRESS',
+            'COMPLETED',
+            IF(v_staff_id = 2, 'staff_minh', 'staff_lan')
+        );
+
+        SET i = i + 1;
+    END WHILE;
+END$$
+DELIMITER ;
+
+CALL seed_bulk_records();
+DROP PROCEDURE seed_bulk_records;
+
