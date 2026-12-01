@@ -1,7 +1,21 @@
 target/
-.mvn/
-.vscode/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties
+
+# Environment & Secrets
+.env
+*.env.local
+
+# Uploaded runtime files
+uploads/
+
+# IDEs & OS
 .idea/
 *.iml
-.env
-uploads/
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
