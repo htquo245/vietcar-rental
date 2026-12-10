@@ -19,8 +19,10 @@ A full-stack web application designed to streamline self-driving car rental oper
 
 | Role & Key Responsibilities | Name |
 
-| ** Backend:** System architecture, Spring Security (RBAC), booking conflict logic, cloud deployment (Render & Aiven) | Hoang
-| **Database & Backend:** ER modeling, 3NF normalization, seed scripts, technical inspection/maintenance workflows, REST API & data export | Tuan
+| ** Backend:** System architecture, Spring Security (RBAC), booking conflict logic, cloud deployment (Render & Aiven) | Hoang |
+
+| **Database & Backend:** ER modeling, 3NF normalization, seed scripts, technical inspection/maintenance workflows, REST API & data export | Tuan |
+
 | **Frontend & QA:** Responsive UI (Thymeleaf, Dark Mode), multi-criteria search & filtering, client-side validation, testing | Thang
 
 ---
