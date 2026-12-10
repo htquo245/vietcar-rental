@@ -1,0 +1,112 @@
+/* =========================================================
+   VietCar Rental — Custom Styles (Light & Dark Theme)
+   ========================================================= */
+
+:root,
+[data-bs-theme="light"] {
+    --bg-body: #f4f6f9;
+    --bg-surface: #ffffff;
+    --border-color: #e2e8f0;
+    --sidebar-width: 250px;
+    --primary-accent: #0d6efd;
+    --primary-soft: rgba(13, 110, 253, 0.1);
+    --text-nav: #475569;
+}
+
+[data-bs-theme="dark"] {
+    --bg-body: #0f172a;
+    --bg-surface: #1e293b;
+    --border-color: #334155;
+    --primary-accent: #3b82f6;
+    --primary-soft: rgba(59, 130, 246, 0.18);
+    --text-nav: #cbd5e1;
+}
+
+body {
+    background-color: var(--bg-body);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+}
+
+/* --- Desktop Fixed Sidebar & Main Layout --- */
+.sidebar-desktop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border-color);
+    z-index: 1030;
+    overflow-y: auto;
+}
+
+@media (min-width: 992px) {
+    .navbar.sticky-top,
+    .main-wrapper {
+        margin-left: var(--sidebar-width);
+    }
+}
+
+/* --- Sidebar Navigation Links --- */
+.nav-link-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text-nav);
+    font-weight: 500;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.25rem;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nav-link-custom:hover {
+    background-color: var(--primary-soft);
+    color: var(--primary-accent);
+}
+
+.nav-link-custom.active {
+    background-color: var(--primary-accent);
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+/* --- Cards & Dashboard KPI --- */
+.card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.card-stat {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* --- Car Catalog Cards --- */
+.card-img-top {
+    height: 190px;
+    object-fit: cover;
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+}
+
+/* --- Tables & Forms --- */
+.table th {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #64748b;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-accent);
+    box-shadow: 0 0 0 0.2rem var(--primary-soft);
+}
