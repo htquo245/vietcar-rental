@@ -123,6 +123,7 @@ Copy `.env.example` to `.env` in the root directory (or configure these variable
      ```cmd
      mvn spring-boot:run
      ```
+     or run through your IDE (CarRentingApplication.java)
    Open your browser and navigate to `http://localhost:8080`.
 
 ### Option B: Run with Docker Compose
