@@ -201,7 +201,7 @@ vietcar-rental/
 
 ## 11. Screenshots
 
-*(Save screenshots of the running application inside `docs/screenshots/` to display them here)*
+
 
 | Public Car Catalog & Multi-Filter Search | Vehicle Details & Online Booking |
 | :---: | :---: |
