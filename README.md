@@ -8,7 +8,7 @@
 
 A full-stack web application designed to streamline self-driving car rental operations. The system supports end-to-end workflows across four distinct user roles—from customers searching and booking vehicles online, to staff managing fleets and insurance policies, technicians conducting vehicle inspections and maintenance, and administrators monitoring business metrics and system audit logs.
 
-* **Live Demo URL:** 
+* **Live Demo URL:** https://vietcar-rental-xgu1.onrender.com
 * **GitHub Repository:** https://github.com/htquo245/vietcar-rental
 
 > **Note on Live Demo:** The application is hosted on Render's free tier, which automatically spins down after 15 minutes of inactivity. The first request after an idle period may take **30–50 seconds** to wake up the server.
