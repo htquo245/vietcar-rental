@@ -117,11 +117,11 @@ Copy `.env.example` to `.env` in the root directory (or configure these variable
 5. **Run the application:**
    * **Linux / macOS:**
      ```bash
-     ./mvnw spring-boot:run
+    mvn spring-boot:run
      ```
    * **Windows:**
      ```cmd
-     mvnw.cmd spring-boot:run
+     mvn spring-boot:run
      ```
    Open your browser and navigate to `http://localhost:8080`.
 
